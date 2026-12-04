@@ -1,21 +1,85 @@
 import { useEffect, useState } from "react";
+import { BrowserRouter, useLocation, useNavigate } from "react-router-dom";
 import "./App.css";
 
-const categories = ["All", "Events"];
+const categories = ["All", "Music", "Comedy", "Sports", "Workshops", "Performances", "Food & Drink", "Conferences", "Adventure & Activities", "Exhibitions", "Kids"];
 
 const eventImages = [
-  "https://images.unsplash.com/photo-1540575467063-178a50c2df87?auto=format&fit=crop&w=900&q=85",
-  "https://images.unsplash.com/photo-1501386761578-eac5c94b800a?auto=format&fit=crop&w=900&q=85",
-  "https://images.unsplash.com/photo-1511578314322-379afb476865?auto=format&fit=crop&w=900&q=85",
-  "https://images.unsplash.com/photo-1492684223066-81342ee5ff30?auto=format&fit=crop&w=900&q=85",
-  "https://images.unsplash.com/photo-1585699324551-f6c309eedeca?auto=format&fit=crop&w=900&q=85",
-  "https://images.unsplash.com/photo-1475721027785-f74eccf877e2?auto=format&fit=crop&w=900&q=85",
+  "/images/event-diwali-celebration.jpg",
+  "/images/event-delhi-music-fest.jpg",
+  "/images/event-neon-dj-night.jpg",
+  "/images/event-startup-connect.jpg",
+  "/images/event-ai-future-tech-summit.jpg",
+  "/images/event-code-warriors-hackathon.jpg",
+  "/images/event-standup-comedy-night.jpg",
+  "/images/event-laugh-out-loud-live.jpg",
+  "/images/event-career-growth-seminar.jpg",
+  "/images/event-fullstack-bootcamp.jpg",
+  "/images/event-entrepreneurs-meetup.jpg",
+  "/images/event-edm-festival-india.jpg",
+  "/images/event-cyber-security-workshop.jpg",
+  "/images/event-photography-masterclass.jpg",
+  "/images/event-youth-leadership-summit.jpg",
+  "/images/event-spring-beats-concert.jpg",
 ];
 
-function App() {
+const eventImageByKeyword = [
+  { keywords: ["jibhi", "manali", "camping", "trek"], image: "/images/jibhi.png" },
+  { keywords: ["diwali"], image: "/images/event-diwali-celebration.jpg" },
+  { keywords: ["delhi music fest"], image: "/images/event-delhi-music-fest.jpg" },
+  { keywords: ["neon dj"], image: "/images/event-neon-dj-night.jpg" },
+  { keywords: ["startup connect"], image: "/images/event-startup-connect.jpg" },
+  { keywords: ["ai future tech"], image: "/images/event-ai-future-tech-summit.jpg" },
+  { keywords: ["code warriors", "hackathon"], image: "/images/event-code-warriors-hackathon.jpg" },
+  { keywords: ["stand-up", "stand up comedy"], image: "/images/event-standup-comedy-night.jpg" },
+  { keywords: ["laugh out loud"], image: "/images/event-laugh-out-loud-live.jpg" },
+  { keywords: ["career growth"], image: "/images/event-career-growth-seminar.jpg" },
+  { keywords: ["full stack", "bootcamp"], image: "/images/event-fullstack-bootcamp.jpg" },
+  { keywords: ["entrepreneurs meetup"], image: "/images/event-entrepreneurs-meetup.jpg" },
+  { keywords: ["edm festival"], image: "/images/event-edm-festival-india.jpg" },
+  { keywords: ["cyber security"], image: "/images/event-cyber-security-workshop.jpg" },
+  { keywords: ["photography"], image: "/images/event-photography-masterclass.jpg" },
+  { keywords: ["youth leadership"], image: "/images/event-youth-leadership-summit.jpg" },
+  { keywords: ["spring beats"], image: "/images/event-spring-beats-concert.jpg" },
+];
+
+function getEventImage(name, index = 0) {
+  const title = (name || "").trim().toLowerCase();
+  const match = eventImageByKeyword.find((entry) =>
+    entry.keywords.some((keyword) => title.includes(keyword))
+  );
+  return match?.image || eventImages[index % eventImages.length];
+}
+
+const heroSlides = [
+  { image: "/images/hero-live-concert.jpg", alt: "Live music concert and festival", label: "Live concerts. Unforgettable nights." },
+  { image: "/images/hero-dj-night.jpg", alt: "Neon DJ music festival", label: "Feel the beat. Own the night." },
+  { image: "/images/hero-tech-conference.jpg", alt: "Technology conference and startup event", label: "Ideas, innovation and new connections." },
+  { image: "/images/hero-mountain-escape.jpg", alt: "Mountain getaway in the Himalayas", label: "Escape the ordinary. Explore more." },
+];
+
+function StrikeApp() {
+  const location = useLocation();
+  const navigate = useNavigate();
+  const currentPath = location.pathname;
+  const isHomePage = currentPath === "/" || currentPath === "/home";
+  const isEventsPage = currentPath === "/events";
+  const isBookingsPage = currentPath === "/bookings";
+  const isAdminPage = currentPath === "/admin";
+
   const [events, setEvents] = useState([]);
+  const [heroSlideIndex, setHeroSlideIndex] = useState(0);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+
+  // Automatically rotate the homepage hero through different STRIKE event themes.
+  useEffect(() => {
+    const slideTimer = window.setInterval(() => {
+      setHeroSlideIndex((current) => (current + 1) % heroSlides.length);
+    }, 5000);
+
+    return () => window.clearInterval(slideTimer);
+  }, []);
 
   // ADMIN EVENT MANAGEMENT
   const [showAdminDashboard, setShowAdminDashboard] = useState(false);
@@ -23,14 +87,22 @@ function App() {
   const [adminEventName, setAdminEventName] = useState("");
   const [adminEventDescription, setAdminEventDescription] = useState("");
   const [adminEventVenue, setAdminEventVenue] = useState("");
+  const [adminEventCategory, setAdminEventCategory] = useState("");
   const [adminTotalTickets, setAdminTotalTickets] = useState("");
   const [adminTicketPrice, setAdminTicketPrice] = useState("");
+  // Admin event image upload state
+  const [adminEventImage, setAdminEventImage] = useState(null);
+  const [adminEventImagePreview, setAdminEventImagePreview] = useState("");
   const [adminLoading, setAdminLoading] = useState(false);
   const [adminMessage, setAdminMessage] = useState("");
   const [adminError, setAdminError] = useState("");
 
   const [search, setSearch] = useState("");
   const [activeCategory, setActiveCategory] = useState("All");
+  const [activeVenue, setActiveVenue] = useState("All");
+  const [dateFilter, setDateFilter] = useState("All dates");
+  const [priceFilter, setPriceFilter] = useState("Any price");
+  const [sortBy, setSortBy] = useState("recommended");
   const [selectedEvent, setSelectedEvent] = useState(null);
 
   const [name, setName] = useState("");
@@ -64,7 +136,14 @@ function App() {
   const [bookingsLoading, setBookingsLoading] = useState(false);
   const [bookingsError, setBookingsError] = useState("");
   const [showMyBookings, setShowMyBookings] = useState(false);
+
+  // ADMIN: ALL BOOKINGS
+  const [allBookings, setAllBookings] = useState([]);
+  const [allBookingsLoading, setAllBookingsLoading] = useState(false);
+  const [allBookingsError, setAllBookingsError] = useState("");
   const [showAccountMenu, setShowAccountMenu] = useState(false);
+  const [selectedCity, setSelectedCity] = useState("Delhi");
+  const [showCityMenu, setShowCityMenu] = useState(false);
   const [logoutLoading, setLogoutLoading] = useState(false);
 const [cancellingReference, setCancellingReference] = useState("");
   const [showLogin, setShowLogin] = useState(false);
@@ -90,6 +169,34 @@ const [cancellingReference, setCancellingReference] = useState("");
   const [loginLoading, setLoginLoading] = useState(false);
   const [loginError, setLoginError] = useState("");
   const [loginMessage, setLoginMessage] = useState("");
+
+  // Support direct navigation and refresh on each STRIKE page.
+  useEffect(() => {
+    if (isBookingsPage) {
+      if (token) {
+        setShowMyBookings(true);
+        loadMyBookings();
+      } else {
+        setShowMyBookings(false);
+        setShowLogin(true);
+        navigate("/", { replace: true });
+      }
+    } else {
+      setShowMyBookings(false);
+    }
+
+    if (isAdminPage) {
+      if (token && userRole === "ADMIN") {
+        setShowAdminDashboard(true);
+        loadAllBookings();
+      } else {
+        setShowAdminDashboard(false);
+        navigate("/", { replace: true });
+      }
+    } else {
+      setShowAdminDashboard(false);
+    }
+  }, [currentPath, token, userRole]);
 
   // FETCH EVENTS
   useEffect(() => {
@@ -123,10 +230,7 @@ const [cancellingReference, setCancellingReference] = useState("");
          price: item.ticketPrice ?? null,
           // tag: "DATABASE EVENT",
           // image: eventImages[index % eventImages.length],
-          image:
-  item.name?.trim().toLowerCase() === "jibhi tour"
-    ? "/images/jibhi.png"
-    : eventImages[index % eventImages.length],
+          image: item.imageUrl || getEventImage(item.name, index),
         }));
 
         setEvents(mappedEvents);
@@ -141,18 +245,65 @@ const [cancellingReference, setCancellingReference] = useState("");
     loadEvents();
   }, []);
 
-  // SEARCH AND CATEGORY FILTER
-  const filteredEvents = events.filter((event) => {
-    const matchesCategory =
-      activeCategory === "All" ||
-      event.category === activeCategory;
+  // EVENT DISCOVERY FILTERS
+  const availableCategories = [
+    "All",
+    ...new Set([
+      ...categories.filter((category) => category !== "All"),
+      ...events.map((event) => event.category).filter(Boolean),
+    ]),
+  ];
+  const availableVenues = [
+    "All",
+    ...new Set(events.map((event) => event.location)
+      .filter((venue) => venue && venue !== "Venue not announced")),
+  ];
+  const getEventDate = (value) => {
+    if (!value || value === "Date TBA") return null;
+    const parsed = new Date(value);
+    return Number.isNaN(parsed.getTime()) ? null : parsed;
+  };
+  const filteredEvents = events
+    .filter((event) => {
+      const matchesCategory = activeCategory === "All" ||
+        String(event.category || "").toLowerCase() === activeCategory.toLowerCase();
+      const matchesVenue = activeVenue === "All" || event.location === activeVenue;
+      const query = search.trim().toLowerCase();
+      const matchesSearch = !query ||
+        [event.title, event.location, event.category]
+          .some((value) => String(value || "").toLowerCase().includes(query));
+      const hasPrice = event.price !== null && event.price !== undefined && event.price !== "";
+      const price = Number(event.price);
+      const matchesPrice = priceFilter === "Any price" ||
+        (hasPrice && priceFilter === "Free" && price === 0) ||
+        (hasPrice && priceFilter === "Under ₹500" && price >= 0 && price < 500) ||
+        (hasPrice && priceFilter === "₹500–₹1000" && price >= 500 && price <= 1000) ||
+        (hasPrice && priceFilter === "Above ₹1000" && price > 1000);
 
-    const matchesSearch =
-      event.title.toLowerCase().includes(search.toLowerCase()) ||
-      event.location.toLowerCase().includes(search.toLowerCase());
-
-    return matchesCategory && matchesSearch;
-  });
+      const eventDate = getEventDate(event.date);
+      const today = new Date();
+      today.setHours(0, 0, 0, 0);
+      const tomorrow = new Date(today);
+      tomorrow.setDate(tomorrow.getDate() + 1);
+      let matchesDate = dateFilter === "All dates";
+      if (dateFilter === "Today") matchesDate = !!eventDate && eventDate.toDateString() === today.toDateString();
+      if (dateFilter === "Tomorrow") matchesDate = !!eventDate && eventDate.toDateString() === tomorrow.toDateString();
+      if (dateFilter === "This weekend" && eventDate) {
+        const saturday = new Date(today);
+        saturday.setDate(today.getDate() + ((6 - today.getDay() + 7) % 7));
+        const monday = new Date(saturday);
+        monday.setDate(saturday.getDate() + 2);
+        matchesDate = eventDate >= saturday && eventDate < monday;
+      }
+      return matchesCategory && matchesVenue && matchesSearch && matchesPrice && matchesDate;
+    })
+    .sort((a, b) => {
+      if (sortBy === "price-low") return Number(a.price ?? Infinity) - Number(b.price ?? Infinity);
+      if (sortBy === "price-high") return Number(b.price ?? -Infinity) - Number(a.price ?? -Infinity);
+      if (sortBy === "date") return (getEventDate(a.date)?.getTime() ?? Infinity) -
+        (getEventDate(b.date)?.getTime() ?? Infinity);
+      return 0;
+    });
 
   const venueCount = new Set(
     events
@@ -438,6 +589,38 @@ const [cancellingReference, setCancellingReference] = useState("");
       setBookingsLoading(false);
     }
   };
+// FETCH ALL BOOKINGS - ADMIN ONLY
+  const loadAllBookings = async () => {
+    if (!token || userRole !== "ADMIN") {
+      setAllBookingsError("Only an authenticated admin can view all bookings.");
+      return;
+    }
+
+    setAllBookingsLoading(true);
+    setAllBookingsError("");
+
+    try {
+      const response = await fetch("/api/bookings", {
+        method: "GET",
+        headers: {
+          Accept: "application/json",
+          Authorization: `Bearer ${token}`,
+        },
+      });
+
+      const result = await response.json().catch(() => []);
+      if (!response.ok) {
+        throw new Error(result.message || `Unable to load bookings: ${response.status}`);
+      }
+
+      setAllBookings(Array.isArray(result) ? result : []);
+    } catch (err) {
+      setAllBookingsError(err.message || "Unable to load all bookings.");
+    } finally {
+      setAllBookingsLoading(false);
+    }
+  };
+
 // CANCEL BOOKING
 const handleCancelBooking = async (bookingReference) => {
   const confirmCancel = window.confirm(
@@ -479,8 +662,9 @@ const handleCancelBooking = async (bookingReference) => {
 
   
   const openMyBookings = async () => {
+    setShowAccountMenu(false);
     setShowMyBookings(true);
-    await loadMyBookings();
+    navigate("/bookings");
   };
 
  
@@ -650,9 +834,7 @@ const handleBooking = async (e) => {
         date: item.date ?? item.eventDate ?? "Date TBA",
         location: item.venue || "Venue not announced",
         price: item.ticketPrice ?? null,
-        image: item.name?.trim().toLowerCase() === "jibhi tour"
-          ? "/images/jibhi.png"
-          : eventImages[index % eventImages.length],
+        image: item.imageUrl || getEventImage(item.name, index),
       })));
       setError("");
     } catch (err) {
@@ -660,11 +842,42 @@ const handleBooking = async (e) => {
     }
   };
 
+  const handleAdminImageChange = (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    if (!file.type.startsWith("image/")) {
+      setAdminError("Please select a valid image file.");
+      e.target.value = "";
+      return;
+    }
+
+    if (file.size > 5 * 1024 * 1024) {
+      setAdminError("Image size must be 5 MB or less.");
+      e.target.value = "";
+      return;
+    }
+
+    if (adminEventImagePreview.startsWith("blob:")) {
+      URL.revokeObjectURL(adminEventImagePreview);
+    }
+
+    setAdminEventImage(file);
+    setAdminEventImagePreview(URL.createObjectURL(file));
+    setAdminError("");
+  };
+
   const resetAdminEventForm = () => {
+    if (adminEventImagePreview.startsWith("blob:")) {
+      URL.revokeObjectURL(adminEventImagePreview);
+    }
+    setAdminEventImage(null);
+    setAdminEventImagePreview("");
     setAdminEventId(null);
     setAdminEventName("");
     setAdminEventDescription("");
     setAdminEventVenue("");
+    setAdminEventCategory("");
     setAdminTotalTickets("");
     setAdminTicketPrice("");
     setAdminMessage("");
@@ -698,19 +911,39 @@ const handleBooking = async (e) => {
         name: adminEventName.trim(),
         description: adminEventDescription.trim(),
         venue: adminEventVenue.trim(),
+        category: adminEventCategory.trim(),
         totalTickets,
         ticketPrice,
       };
       const isEditing = adminEventId !== null;
+
+      let requestBody;
+      const requestHeaders = {
+        Authorization: `Bearer ${token}`,
+      };
+
+      if (isEditing) {
+        // Keep the existing JSON update flow unchanged.
+        requestHeaders["Content-Type"] = "application/json";
+        requestBody = JSON.stringify(payload);
+      } else {
+        // Spring Boot @ModelAttribute binds these multipart form fields.
+        const formData = new FormData();
+        Object.entries(payload).forEach(([key, value]) => {
+          formData.append(key, String(value));
+        });
+        if (adminEventImage) {
+          formData.append("image", adminEventImage);
+        }
+        requestBody = formData;
+      }
+
       const response = await fetch(
         isEditing ? `/api/events/${adminEventId}` : "/api/events",
         {
           method: isEditing ? "PUT" : "POST",
-          headers: {
-            "Content-Type": "application/json",
-            Authorization: `Bearer ${token}`,
-          },
-          body: JSON.stringify(payload),
+          headers: requestHeaders,
+          body: requestBody,
         }
       );
       const result = await response.json().catch(() => ({}));
@@ -732,9 +965,15 @@ const handleBooking = async (e) => {
     if (userRole !== "ADMIN" || !token) return;
     setAdminError("");
     setAdminMessage("");
+    if (adminEventImagePreview.startsWith("blob:")) {
+      URL.revokeObjectURL(adminEventImagePreview);
+    }
+    setAdminEventImage(null);
+    setAdminEventImagePreview("");
     setAdminEventId(event.id);
     setAdminEventName(event.title || "");
     setAdminEventVenue(event.location === "Venue not announced" ? "" : event.location);
+    setAdminEventCategory(event.category || "");
     setAdminTicketPrice(event.price ?? "");
     // The public list DTO currently exposes only name, venue and ticketPrice.
     // Admin must enter description and total capacity before submitting an update.
@@ -778,102 +1017,87 @@ const handleBooking = async (e) => {
 
   // EXPLORE EVENTS
   const exploreEvents = () => {
-    document.getElementById("events")?.scrollIntoView({
-      behavior: "smooth",
-    });
+    if (!isEventsPage) navigate("/events");
+    else document.getElementById("events")?.scrollIntoView({ behavior: "smooth" });
   };
 
   return (
     <div className="app">
-      {/* NAVBAR */}
-      <header className="navbar">
-        <a href="#home" className="brand">
-          <span className="brand-icon">S</span>
-          <span>
-            STRIKE<span className="brand-highlight">.</span>
-            <small>EVENTS & EXPERIENCES</small>
-          </span>
-        </a>
-
-        <nav className="nav-links">
-          <a href="#home">Home</a>
-          <a href="#events">Explore Events</a>
-          <a href="#categories">Categories</a>
-          <a href="#how-it-works">How it works</a>
-        </nav>
-
-        <div className="nav-auth-actions">
-  <div className="account-menu">
-    <button
-      type="button"
-      className="hamburger-btn"
-      onClick={() => setShowAccountMenu(!showAccountMenu)}
-      aria-label="Open account menu"
-    >
-      ☰
-    </button>
-
-    {showAccountMenu && (
-      <div className="account-dropdown">
-        {token ? (
-          <>
-            <div className="account-email">
-              {loggedInEmail}
+      {/* BOOKING-STYLE TWO-ROW NAVBAR */}
+      <header className="strike-header">
+        <div className="strike-topbar">
+          <a href="/" onClick={(e) => { e.preventDefault(); navigate("/"); }} className="brand strike-brand">
+            <span className="brand-icon">S</span>
+            <span>STRIKE<span className="brand-highlight">.</span><small>EVENTS & EXPERIENCES</small></span>
+          </a>
+          <label className="strike-global-search">
+            <span aria-hidden="true">⌕</span>
+            <input type="search" value={search}
+              onChange={(e) => setSearch(e.target.value)}
+              placeholder="Search for Events, Concerts, Sports and Activities"
+              aria-label="Search events and locations" />
+          </label>
+          <div className="strike-city-wrap">
+            <button type="button" className="strike-city-button"
+              onClick={() => setShowCityMenu((open) => !open)} aria-expanded={showCityMenu}>
+              <span>⌖</span> {selectedCity} <span className="city-chevron">⌄</span>
+            </button>
+            {showCityMenu && <div className="strike-city-menu">
+              {["Delhi", "Mumbai", "Bengaluru", "Hyderabad", "Pune"].map((city) => (
+                <button type="button" key={city}
+                  className={selectedCity === city ? "selected" : ""}
+                  onClick={() => { setSelectedCity(city); setShowCityMenu(false); }}>{city}</button>
+              ))}
+            </div>}
+          </div>
+          {!token ? <button type="button" className="strike-signin"
+            onClick={() => { setLoginError(""); setLoginMessage(""); setLoginView("login"); setShowLogin(true); }}>
+            Sign in
+          </button> : <span className="strike-signed-in" title={loggedInEmail}>
+            Hi, {loggedInEmail.split("@")[0]}
+          </span>}
+          <div className="nav-auth-actions">
+            <div className="account-menu">
+              <button type="button" className="hamburger-btn strike-hamburger"
+                onClick={() => setShowAccountMenu(!showAccountMenu)}
+                aria-label="Open account menu" aria-expanded={showAccountMenu}>☰</button>
+              {showAccountMenu && <div className="account-dropdown">
+                {token ? <>
+                  <div className="account-email">{loggedInEmail}</div>
+                  {userRole === "ADMIN" && <button type="button" onClick={() => {
+                    setShowAccountMenu(false); setShowAdminDashboard(true); navigate("/admin");
+                  }}>Admin Dashboard</button>}
+                  <button type="button" onClick={() => { setShowAccountMenu(false); openMyBookings(); }}>My Bookings</button>
+                  <button type="button" onClick={handleLogout}>Logout</button>
+                </> : <button type="button" onClick={() => {
+                  setShowAccountMenu(false); setLoginError(""); setLoginMessage("");
+                  setLoginView("login"); setShowLogin(true);
+                }}>Login</button>}
+              </div>}
             </div>
-
-            {userRole === "ADMIN" && (
-              <button
-                type="button"
-                onClick={() => {
-                  setShowAccountMenu(false);
-                  setShowAdminDashboard(true);
-                  document.getElementById("admin-dashboard")?.scrollIntoView({ behavior: "smooth" });
-                }}
-              >
-                Admin Dashboard
-              </button>
-            )}
-
-            <button
-              type="button"
-              onClick={() => {
-                setShowAccountMenu(false);
-                openMyBookings();
-              }}
-            >
-              My Bookings
-            </button>
-
-            <button
-              type="button"
-            onClick={() => {
-  handleLogout();
-}}
-            >
-              Logout
-            </button>
-          </>
-        ) : (
-          <button
-            type="button"
-            onClick={() => {
-              setShowAccountMenu(false);
-              setLoginError("");
-              setLoginMessage("");
-              setLoginView("login");
-              setShowLogin(true);
-            }}
-          >
-            Login
-          </button>
-        )}
-      </div>
-    )}
-  </div>
-</div>
+          </div>
+        </div>
+        <div className="strike-subbar">
+          <nav className="strike-subnav" aria-label="Main categories">
+            <a href="/" onClick={(e) => { e.preventDefault(); navigate("/"); }}>Home</a>
+            <a href="/events" onClick={(e) => { e.preventDefault(); navigate("/events"); }}>Events</a>
+            {["Music", "Sports", "Workshops"].map((category) => (
+              <a key={category} href="/events" onClick={(e) => {
+                e.preventDefault();
+                setActiveCategory(category);
+                navigate("/events");
+              }}>{category}</a>
+            ))}
+          </nav>
+          <nav className="strike-subnav strike-subnav-right" aria-label="More links">
+            <a href="/#how-it-works" onClick={(e) => { e.preventDefault(); navigate("/"); setTimeout(() => document.getElementById("how-it-works")?.scrollIntoView({ behavior: "smooth" }), 80); }}>How it works</a>
+            <a href="/events" onClick={(e) => { e.preventDefault(); navigate("/events"); }}>Explore all</a>
+          </nav>
+        </div>
       </header>
 
       <main>
+        {isHomePage && <>
         {/* HERO SECTION */}
         <section className="hero" id="home">
           <div className="hero-content">
@@ -890,10 +1114,13 @@ const handleBooking = async (e) => {
               comfort zone.
             </h1>
 
+            <h2 className="hero-tagline">Discover. Experience. Celebrate.</h2>
+
             <p className="hero-description">
-              Discover extraordinary events, meet incredible
-              people, and create memories worth talking about.
-              Your next great experience is just a ticket away.
+              Discover a world of unforgettable experiences with STRIKE.
+              From live concerts and music festivals to sports, workshops and
+              exciting events, find your next experience, book your tickets
+              and make every moment count.
             </p>
 
             <div className="hero-actions">
@@ -905,7 +1132,7 @@ const handleBooking = async (e) => {
               </button>
 
               <a href="#how-it-works" className="text-button">
-                How it works <span>→</span>
+                <span aria-hidden="true">▷</span> Discover How It Works
               </a>
             </div>
 
@@ -930,8 +1157,11 @@ const handleBooking = async (e) => {
           <div className="hero-visual">
             <div className="hero-image">
               <img
-                src="https://images.unsplash.com/photo-1506157786151-b8491531f063?auto=format&fit=crop&w=1100&q=90"
-                alt="Live music event with a crowd"
+                key={heroSlides[heroSlideIndex].image}
+                className="hero-slide-image"
+                src={heroSlides[heroSlideIndex].image}
+                alt={heroSlides[heroSlideIndex].alt}
+                fetchPriority="high"
               />
 
               <div className="image-overlay"></div>
@@ -939,13 +1169,26 @@ const handleBooking = async (e) => {
               <div className="floating-label">
                 <span className="floating-icon">✦</span>
                 <div>
-                  <strong>Make it memorable.</strong>
-                  <small>Your next story starts here.</small>
+                  <strong>Your City. Your Events. Your Moments.</strong>
+                  <small>{heroSlides[heroSlideIndex].label}</small>
                 </div>
               </div>
 
               <div className="image-number">
-                <span>01</span> / 06
+                <span>{String(heroSlideIndex + 1).padStart(2, "0")}</span> / {String(heroSlides.length).padStart(2, "0")}
+              </div>
+
+              <div className="hero-slide-dots" aria-label="Choose featured event image">
+                {heroSlides.map((slide, index) => (
+                  <button
+                    key={slide.image}
+                    type="button"
+                    className={index === heroSlideIndex ? "active" : ""}
+                    aria-label={`Show ${slide.alt}`}
+                    aria-pressed={index === heroSlideIndex}
+                    onClick={() => setHeroSlideIndex(index)}
+                  />
+                ))}
               </div>
             </div>
 
@@ -971,7 +1214,7 @@ const handleBooking = async (e) => {
           </div>
 
           <div className="category-list">
-            {categories.map((category) => (
+            {availableCategories.map((category) => (
               <button
                 key={category}
                 className={`category-chip ${
@@ -983,7 +1226,6 @@ const handleBooking = async (e) => {
                 }}
               >
                 {category === "All" && "✦"}
-                {category === "Events" && "▦"}
                 <span>{category}</span>
               </button>
             ))}
@@ -991,11 +1233,13 @@ const handleBooking = async (e) => {
         </section>
 
        
-      {/* MY BOOKINGS POPUP */}
+        </>}
+
+      {/* MY BOOKINGS PAGE */}
       {token && showMyBookings && (
         <div
           className="booking-modal-overlay"
-          onClick={() => setShowMyBookings(false)}
+          onClick={() => { setShowMyBookings(false); navigate("/"); }}
         >
           <div
             className="booking-modal"
@@ -1017,7 +1261,7 @@ const handleBooking = async (e) => {
               <button
                 type="button"
                 className="booking-close-btn"
-                onClick={() => setShowMyBookings(false)}
+                onClick={() => { setShowMyBookings(false); navigate("/"); }}
                 aria-label="Close bookings"
               >
                 ×
@@ -1136,7 +1380,7 @@ const handleBooking = async (e) => {
               <button
                 type="button"
                 className="close-bookings-btn"
-                onClick={() => setShowMyBookings(false)}
+                onClick={() => { setShowMyBookings(false); navigate("/"); }}
               >
                 Close
               </button>
@@ -1147,7 +1391,7 @@ const handleBooking = async (e) => {
 
 
         {/* ADMIN DASHBOARD - ADMIN ONLY */}
-        {token && userRole === "ADMIN" && showAdminDashboard && (
+        {isAdminPage && token && userRole === "ADMIN" && showAdminDashboard && (
           <section className="events-section" id="admin-dashboard">
             <div className="section-heading events-heading">
               <div>
@@ -1158,7 +1402,7 @@ const handleBooking = async (e) => {
               <button
                 type="button"
                 className="text-button"
-                onClick={() => setShowAdminDashboard(false)}
+                onClick={() => { setShowAdminDashboard(false); navigate("/"); }}
               >
                 Hide Dashboard ×
               </button>
@@ -1175,6 +1419,28 @@ const handleBooking = async (e) => {
               </label>
 
               <label className="form-field">
+                Event Image
+                <input
+                  type="file"
+                  accept="image/*"
+                  disabled={adminEventId !== null}
+                  onChange={handleAdminImageChange}
+                  style={{ display: "block", width: "100%", marginTop: "8px" }}
+                />
+                <small style={{ display: "block", marginTop: "6px", opacity: 0.75 }}>
+                  Choose an image (JPG, PNG, WEBP; maximum 5 MB).
+                  {adminEventId !== null && " Image replacement can be enabled once the update API supports multipart upload."}
+                </small>
+                {adminEventImagePreview && (
+                  <img
+                    src={adminEventImagePreview}
+                    alt="Selected event preview"
+                    style={{ display: "block", width: "100%", maxWidth: "320px", maxHeight: "190px", objectFit: "cover", borderRadius: "12px", marginTop: "12px" }}
+                  />
+                )}
+              </label>
+
+              <label className="form-field">
                 Description
                 <textarea value={adminEventDescription} onChange={(e) => setAdminEventDescription(e.target.value)}
                   placeholder="Enter event description" required rows={3} />
@@ -1184,6 +1450,21 @@ const handleBooking = async (e) => {
                 Venue
                 <input value={adminEventVenue} onChange={(e) => setAdminEventVenue(e.target.value)}
                   placeholder="Enter venue" required />
+              </label>
+               <label className="form-field">
+                Category
+                <select value={adminEventCategory}
+                  onChange={(e) => setAdminEventCategory(e.target.value)} required>
+                  <option value="">Select category</option>
+                  {categories.filter((category) => category !== "All").map((category) => (
+                    <option key={category} value={category}>{category}</option>
+                  ))}
+                  {events.map((event) => event.category).filter((category) =>
+                    category && !categories.includes(category)
+                  ).filter((category, index, list) => list.indexOf(category) === index).map((category) => (
+                    <option key={category} value={category}>{category}</option>
+                  ))}
+                </select>
               </label>
 
               <label className="form-field">
@@ -1214,6 +1495,58 @@ const handleBooking = async (e) => {
                 )}
               </div>
             </form>
+
+            {/* ADMIN: ALL CUSTOMER BOOKINGS */}
+            <div style={{ maxWidth: "1200px", margin: "40px auto", padding: "24px", border: "1px solid rgba(255,255,255,.14)", borderRadius: "16px" }}>
+              <div className="section-heading events-heading">
+                <div>
+                  <span className="section-label">BOOKING MANAGEMENT</span>
+                  <h2>All <span className="heading-highlight">Bookings.</span></h2>
+                  <p>View all customer bookings across STRIKE.</p>
+                </div>
+                <button type="button" className="refresh-bookings-btn"
+                  onClick={loadAllBookings} disabled={allBookingsLoading}>
+                  {allBookingsLoading ? "Loading..." : "Refresh Bookings"}
+                </button>
+              </div>
+
+              {allBookingsError && <p className="booking-error" role="alert">{allBookingsError}</p>}
+
+              {allBookingsLoading ? (
+                <div className="no-bookings"><h3>Loading all bookings...</h3></div>
+              ) : !allBookingsError && allBookings.length === 0 ? (
+                <div className="no-bookings"><h3>No bookings found</h3></div>
+              ) : allBookings.length > 0 ? (
+                <div style={{ overflowX: "auto" }}>
+                  <table style={{ width: "100%", borderCollapse: "collapse", minWidth: "850px" }}>
+                    <thead>
+                      <tr>
+                        <th style={{ padding: "12px", textAlign: "left" }}>Booking ID</th>
+                        <th style={{ padding: "12px", textAlign: "left" }}>Reference</th>
+                        <th style={{ padding: "12px", textAlign: "left" }}>User ID</th>
+                        <th style={{ padding: "12px", textAlign: "left" }}>Event ID</th>
+                        <th style={{ padding: "12px", textAlign: "left" }}>Tickets</th>
+                        <th style={{ padding: "12px", textAlign: "left" }}>Booking Date</th>
+                        <th style={{ padding: "12px", textAlign: "left" }}>Status</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {allBookings.map((booking) => (
+                        <tr key={booking.id ?? booking.bookingReference}>
+                          <td style={{ padding: "12px" }}>{booking.id ?? "N/A"}</td>
+                          <td style={{ padding: "12px" }}>{booking.bookingReference || "N/A"}</td>
+                          <td style={{ padding: "12px" }}>{booking.userId ?? "N/A"}</td>
+                          <td style={{ padding: "12px" }}>{booking.eventId ?? "N/A"}</td>
+                          <td style={{ padding: "12px" }}>{booking.ticketCount ?? "N/A"}</td>
+                          <td style={{ padding: "12px" }}>{booking.bookingDate || "N/A"}</td>
+                          <td style={{ padding: "12px" }}>{booking.status || "N/A"}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              ) : null}
+            </div>
 
             <div style={{ maxWidth: "1000px", margin: "30px auto" }}>
               <h3>Existing Events ({events.length})</h3>
@@ -1246,7 +1579,8 @@ const handleBooking = async (e) => {
           </section>
         )}
 
-        {/* EVENTS */}
+        {(isHomePage || isEventsPage) && <>
+        {/* EVENTS PAGE */}
         <section className="events-section" id="events">
           <div className="section-heading events-heading">
             <div>
@@ -1280,6 +1614,46 @@ const handleBooking = async (e) => {
             </span>
 
             <span>Discover something different ↘</span>
+          </div>
+
+          <div className="strike-filter-panel" aria-label="Filter events">
+            <label className="strike-filter-field">
+              <span>Category</span>
+              <select value={activeCategory} onChange={(e) => setActiveCategory(e.target.value)}>
+                {availableCategories.map((category) => <option key={category} value={category}>{category}</option>)}
+              </select>
+            </label>
+            <label className="strike-filter-field">
+              <span>Venue</span>
+              <select value={activeVenue} onChange={(e) => setActiveVenue(e.target.value)}>
+                {availableVenues.map((venue) => <option key={venue} value={venue}>{venue === "All" ? "All venues" : venue}</option>)}
+              </select>
+            </label>
+            <label className="strike-filter-field">
+              <span>Date</span>
+              <select value={dateFilter} onChange={(e) => setDateFilter(e.target.value)}>
+                {["All dates", "Today", "Tomorrow", "This weekend"].map((value) => <option key={value}>{value}</option>)}
+              </select>
+            </label>
+            <label className="strike-filter-field">
+              <span>Price</span>
+              <select value={priceFilter} onChange={(e) => setPriceFilter(e.target.value)}>
+                {["Any price", "Free", "Under ₹500", "₹500–₹1000", "Above ₹1000"].map((value) => <option key={value}>{value}</option>)}
+              </select>
+            </label>
+            <label className="strike-filter-field">
+              <span>Sort by</span>
+              <select value={sortBy} onChange={(e) => setSortBy(e.target.value)}>
+                <option value="recommended">Recommended</option>
+                <option value="date">Date: soonest</option>
+                <option value="price-low">Price: low to high</option>
+                <option value="price-high">Price: high to low</option>
+              </select>
+            </label>
+            <button type="button" className="strike-clear-filters" onClick={() => {
+              setActiveCategory("All"); setActiveVenue("All"); setDateFilter("All dates");
+              setPriceFilter("Any price"); setSortBy("recommended"); setSearch("");
+            }}>Clear filters</button>
           </div>
 
           {loading && (
@@ -1389,6 +1763,10 @@ const handleBooking = async (e) => {
                   onClick={() => {
                     setSearch("");
                     setActiveCategory("All");
+                    setActiveVenue("All");
+                    setDateFilter("All dates");
+                    setPriceFilter("Any price");
+                    setSortBy("recommended");
                   }}
                 >
                   Show All Events
@@ -1396,6 +1774,9 @@ const handleBooking = async (e) => {
               </div>
             )}
         </section>
+        </>}
+
+        {isHomePage && <>
                 {/* HOW IT WORKS */}
         <section className="how-section" id="how-it-works">
           <span className="section-label">SIMPLE AS IT GETS</span>
@@ -1452,11 +1833,63 @@ const handleBooking = async (e) => {
             Find Your Event <span>↗</span>
           </button>
         </section>
+      
+        </>}
+
+        {/* STRIKE FOOTER */}
+        <footer className="strike-footer" id="contact">
+          <div className="strike-footer-top">
+            <div className="strike-footer-about">
+              <a href="/" onClick={(e) => { e.preventDefault(); navigate("/"); }} className="brand strike-footer-brand">
+                <span className="brand-icon">S</span>
+                <span>
+                  STRIKE<span className="brand-highlight">.</span>
+                  <small>EVENTS & EXPERIENCES</small>
+                </span>
+              </a>
+              <p>
+                Discover extraordinary events, meet incredible people, and
+                create memories worth talking about. Your next experience
+                starts with STRIKE.
+              </p>
+            </div>
+
+            <div className="strike-footer-column">
+              <h3>Explore</h3>
+              <a href="#home">Home</a>
+              <a href="#events" onClick={exploreEvents}>Explore Events</a>
+              <a href="#categories">Categories</a>
+              <a href="#how-it-works">How it works</a>
+            </div>
+
+            <div className="strike-footer-column">
+              <h3>Contact Us</h3>
+              <a href="mailto:Akkisuryan123@gmail.com">Akkisuryan123@gmail.com</a>
+              <a href="tel:+918923177245">+91 89231 77245</a>
+              <span>India</span>
+            </div>
+
+            <div className="strike-footer-column">
+              <h3>Need Help?</h3>
+              <a href="mailto:Akkisuryan123@gmail.com?subject=STRIKE%20Support">
+                Email Support
+              </a>
+              <a href="#events" onClick={exploreEvents}>Find an Event</a>
+              <a href="#contact">Contact STRIKE</a>
+            </div>
+          </div>
+
+          <div className="strike-footer-bottom">
+            <span>© {new Date().getFullYear()} STRIKE Events & Experiences. All rights reserved.</span>
+            <span>Made with care for memorable experiences.</span>
+          </div>
+        </footer>
+
       </main>
 
       {/* FOOTER */}
       <footer className="footer" id="footer">
-        <a href="#home" className="brand">
+        <a href="/" onClick={(e) => { e.preventDefault(); navigate("/"); }} className="brand">
           <span className="brand-icon">S</span>
           <span>
             STRIKE<span className="brand-highlight">.</span>
@@ -2082,4 +2515,6 @@ const handleBooking = async (e) => {
   );
 }
 
-export default App;
+export default function App() {
+  return <BrowserRouter><StrikeApp /></BrowserRouter>;
+}
