@@ -66,6 +66,7 @@ function StrikeApp() {
   const isEventsPage = currentPath === "/events";
   const isBookingsPage = currentPath === "/bookings";
   const isAdminPage = currentPath === "/admin";
+  const isOrganizerPage = currentPath === "/organizer";
 
   const [events, setEvents] = useState([]);
   const [heroSlideIndex, setHeroSlideIndex] = useState(0);
@@ -90,6 +91,10 @@ function StrikeApp() {
   const [adminEventCategory, setAdminEventCategory] = useState("");
   const [adminTotalTickets, setAdminTotalTickets] = useState("");
   const [adminTicketPrice, setAdminTicketPrice] = useState("");
+  const [adminOrganizerId, setAdminOrganizerId] = useState("");
+  const [organizerEvents, setOrganizerEvents] = useState([]);
+  const [organizerEventsLoading, setOrganizerEventsLoading] = useState(false);
+  const [organizerEventsError, setOrganizerEventsError] = useState("");
   // Admin event image upload state
   const [adminEventImage, setAdminEventImage] = useState(null);
   const [adminEventImagePreview, setAdminEventImagePreview] = useState("");
@@ -195,6 +200,17 @@ const [cancellingReference, setCancellingReference] = useState("");
       }
     } else {
       setShowAdminDashboard(false);
+    }
+
+    if (isOrganizerPage) {
+      if (!token || userRole !== "ORGANISER") {
+        navigate("/", { replace: true });
+        setShowLogin(true);
+        setLoginType("ORGANISER");
+        setLoginMethod("password");
+      } else {
+        loadOrganizerEvents();
+      }
     }
   }, [currentPath, token, userRole]);
 
@@ -347,6 +363,10 @@ const [cancellingReference, setCancellingReference] = useState("");
     setOtpSent(false);
     setLoginError("");
     setLoginMessage("");
+
+    if (result.role.toUpperCase() === "ORGANISER") {
+      navigate("/organizer");
+    }
   };
 
   // PASSWORD LOGIN
@@ -526,6 +546,39 @@ const [cancellingReference, setCancellingReference] = useState("");
     }
   };
 
+  // ORGANIZER: FETCH ONLY THE AUTHENTICATED ORGANIZER'S EVENTS
+  const loadOrganizerEvents = async () => {
+    if (!token || userRole !== "ORGANISER") return;
+
+    setOrganizerEventsLoading(true);
+    setOrganizerEventsError("");
+
+    try {
+      const response = await fetch("/api/events/organizer/my-events", {
+        method: "GET",
+        headers: {
+          Accept: "application/json",
+          Authorization: `Bearer ${token}`,
+        },
+      });
+
+      const result = await response.json().catch(() => []);
+      if (!response.ok) {
+        throw new Error(
+          result.message || result.error || `Could not load organizer events (${response.status})`
+        );
+      }
+      if (!Array.isArray(result)) {
+        throw new Error("Unexpected organizer events response.");
+      }
+      setOrganizerEvents(result);
+    } catch (err) {
+      setOrganizerEventsError(err.message || "Unable to load your events.");
+    } finally {
+      setOrganizerEventsLoading(false);
+    }
+  };
+
   // LOGOUT
  const handleLogout = async () => {
 
@@ -543,6 +596,7 @@ const [cancellingReference, setCancellingReference] = useState("");
   setUserId("");
   setUserRole("");
   setMyBookings([]);
+  setOrganizerEvents([]);
   setShowMyBookings(false);
   setEmail("");
 
@@ -880,6 +934,7 @@ const handleBooking = async (e) => {
     setAdminEventCategory("");
     setAdminTotalTickets("");
     setAdminTicketPrice("");
+    setAdminOrganizerId("");
     setAdminMessage("");
     setAdminError("");
   };
@@ -916,6 +971,13 @@ const handleBooking = async (e) => {
         ticketPrice,
       };
       const isEditing = adminEventId !== null;
+      if (!isEditing) {
+        const parsedOrganizerId = Number(adminOrganizerId);
+        if (!Number.isInteger(parsedOrganizerId) || parsedOrganizerId < 1) {
+          throw new Error("Enter a valid Organizer ID.");
+        }
+        payload.organizerId = parsedOrganizerId;
+      }
 
       let requestBody;
       const requestHeaders = {
@@ -1067,7 +1129,10 @@ const handleBooking = async (e) => {
                   {userRole === "ADMIN" && <button type="button" onClick={() => {
                     setShowAccountMenu(false); setShowAdminDashboard(true); navigate("/admin");
                   }}>Admin Dashboard</button>}
-                  <button type="button" onClick={() => { setShowAccountMenu(false); openMyBookings(); }}>My Bookings</button>
+                  {userRole === "ORGANISER" && <button type="button" onClick={() => {
+                    setShowAccountMenu(false); navigate("/organizer");
+                  }}>Organizer Dashboard</button>}
+                  {userRole !== "ORGANISER" && <button type="button" onClick={() => { setShowAccountMenu(false); openMyBookings(); }}>My Bookings</button>}
                   <button type="button" onClick={handleLogout}>Logout</button>
                 </> : <button type="button" onClick={() => {
                   setShowAccountMenu(false); setLoginError(""); setLoginMessage("");
@@ -1481,6 +1546,24 @@ const handleBooking = async (e) => {
                   placeholder="Enter ticket price" required />
               </label>
 
+              {adminEventId === null && (
+                <label className="form-field">
+                  Organizer ID
+                  <input
+                    type="number"
+                    min="1"
+                    step="1"
+                    value={adminOrganizerId}
+                    onChange={(e) => setAdminOrganizerId(e.target.value)}
+                    placeholder="Enter the organizer ID"
+                    required
+                  />
+                  <small style={{ display: "block", marginTop: "6px", opacity: 0.75 }}>
+                    Enter the Organizer ID created from the Admin organizer module.
+                  </small>
+                </label>
+              )}
+
               {adminError && <p className="booking-error" role="alert">{adminError}</p>}
               {adminMessage && <p style={{ color: "#36c98f" }} role="status">{adminMessage}</p>}
 
@@ -1576,6 +1659,62 @@ const handleBooking = async (e) => {
                 </div>
               )}
             </div>
+          </section>
+        )}
+
+        {/* ORGANIZER DASHBOARD - READ ONLY */}
+        {isOrganizerPage && token && userRole === "ORGANISER" && (
+          <section className="events-section" id="organizer-dashboard">
+            <div className="section-heading events-heading">
+              <div>
+                <span className="section-label">ORGANIZER CONTROL CENTER</span>
+                <h2>My <span className="heading-highlight">Events.</span></h2>
+                <p>View the events assigned to your organizer account.</p>
+              </div>
+              <div style={{ display: "flex", gap: "10px", flexWrap: "wrap" }}>
+                <button type="button" className="refresh-bookings-btn"
+                  onClick={loadOrganizerEvents} disabled={organizerEventsLoading}>
+                  {organizerEventsLoading ? "Loading..." : "Refresh Events"}
+                </button>
+                <button type="button" className="text-button"
+                  onClick={() => navigate("/")}>Back to Home</button>
+              </div>
+            </div>
+
+            <div style={{ margin: "24px 0", padding: "18px 22px", border: "1px solid rgba(255,255,255,.14)", borderRadius: "14px" }}>
+              <strong>{loggedInEmail}</strong>
+              <p style={{ marginBottom: 0, opacity: 0.75 }}>Organizer account · Read-only access</p>
+            </div>
+
+            {organizerEventsError && <p className="booking-error" role="alert">{organizerEventsError}</p>}
+
+            {organizerEventsLoading ? (
+              <div className="no-bookings"><h3>Loading your events...</h3></div>
+            ) : organizerEvents.length === 0 ? (
+              <div className="no-bookings"><h3>No events assigned yet</h3><p>Contact the administrator if you expected to see an event here.</p></div>
+            ) : (
+              <div className="event-grid">
+                {organizerEvents.map((event) => (
+                  <article className="event-card" key={event.id}>
+                    <div className="event-card-body">
+                      <span className="event-category">EVENT #{event.id}</span>
+                      <h3>{event.name || "Untitled Event"}</h3>
+                      <div className="event-meta">
+                        <span>⌖ {event.venue || "Venue not announced"}</span>
+                        <span>Category: {event.category || "N/A"}</span>
+                      </div>
+                      <div className="event-card-footer">
+                        <div className="event-price">
+                          <small>Ticket price</small>
+                          <strong>{event.ticketPrice == null ? "TBA" : `₹${event.ticketPrice}`}</strong>
+                        </div>
+                        <span className="event-category">Read only</span>
+                      </div>
+                    </div>
+                  </article>
+                ))}
+              </div>
+            )}
           </section>
         )}
 
@@ -2300,16 +2439,36 @@ const handleBooking = async (e) => {
                   >
                     Admin Login
                   </button>
+                  <button
+                    type="button"
+                    className="primary-button"
+                    style={{
+                      flex: 1,
+                      opacity: loginType === "ORGANISER" ? 1 : 0.55,
+                    }}
+                    onClick={() => {
+                      setLoginType("ORGANISER");
+                      setLoginMethod("password");
+                      setOtpSent(false);
+                      setOtp("");
+                      setLoginError("");
+                      setLoginMessage("");
+                    }}
+                  >
+                    Organizer Login
+                  </button>
                 </div>
 
                 <p style={{ marginBottom: "16px" }}>
                   {loginType === "ADMIN"
                     ? "Sign in with your authorized administrator account."
-                    : "Sign in or create an account to book events."}
+                    : loginType === "ORGANISER"
+                      ? "Sign in with the organizer account created by the administrator."
+                      : "Sign in or create an account to book events."}
                 </p>
 
                 {/* LOGIN METHOD SELECTOR */}
-                <div
+                {loginType !== "ORGANISER" && <div
                   style={{
                     display: "flex",
                     gap: "10px",
@@ -2350,9 +2509,9 @@ const handleBooking = async (e) => {
                   >
                     Email OTP
                   </button>
-                </div>
+                </div>}
 
-                {loginMethod === "password" ? (
+                {loginType === "ORGANISER" || loginMethod === "password" ? (
                   <form
                     className="booking-form"
                     onSubmit={handlePasswordLogin}
@@ -2394,7 +2553,9 @@ const handleBooking = async (e) => {
                         ? "Logging in..."
                         : loginType === "ADMIN"
                           ? "Login as Admin"
-                          : "Login as User"}
+                          : loginType === "ORGANISER"
+                            ? "Login as Organizer"
+                            : "Login as User"}
                     </button>
                   </form>
                 ) : (
