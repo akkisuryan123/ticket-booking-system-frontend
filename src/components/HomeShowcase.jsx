@@ -4,7 +4,7 @@ import "./HomeShowcase.css";
 
 export default function HomeShowcase() {
   const {
-    events, loading, error, getEventDate, exploreEvents, setActiveCategory,
+    events, loading, error, navigate, getEventDate, exploreEvents, setActiveCategory,
     setSelectedEvent, setBookingError, setBookingSuccess, setBookingConfirmation,
   } = useStrike();
   const [slide, setSlide] = useState(0);
@@ -79,7 +79,7 @@ export default function HomeShowcase() {
             </div>
             <div className="show-track">
               {list.map((e) => (
-                <button type="button" className="show-card" key={e.id} onClick={() => open(e)}>
+                <button type="button" className="show-card" key={e.id} onClick={() => navigate("/events/" + e.id)}>
                   <img src={e.image} alt="" loading="lazy" />
                   <span className="show-date">{formatDate(e)}</span>
                   <strong>{e.title}</strong>

@@ -8,6 +8,7 @@ import ConfirmationModal from "./components/ConfirmationModal";
 import LoginModal from "./components/LoginModal";
 import HomePage from "./pages/HomePage";
 import EventsPage from "./pages/EventsPage";
+import EventDetailsPage from "./pages/EventDetailsPage";
 import MyBookingsPage from "./pages/MyBookingsPage";
 import AdminPage from "./pages/AdminPage";
 import OrganizerPage from "./pages/OrganizerPage";
@@ -24,6 +25,7 @@ export default function App() {
               <Route path="/" element={<HomePage />} />
               <Route path="/home" element={<HomePage />} />
               <Route path="/events" element={<EventsPage />} />
+              <Route path="/events/:id" element={<EventDetailsPage />} />
               <Route path="/bookings" element={<MyBookingsPage />} />
               <Route path="/admin" element={<AdminPage />} />
               <Route path="/organizer" element={<OrganizerPage />} />
