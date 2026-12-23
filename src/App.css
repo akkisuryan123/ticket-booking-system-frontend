@@ -3079,3 +3079,6 @@ input:focus, textarea:focus, select:focus {
     transform: rotate(360deg);
   }
 }
+.refresh-icon { display: inline-block; margin-right: 8px; }
+.refresh-icon.spinning { animation: refresh-spin 0.8s linear infinite; }
+@keyframes refresh-spin { to { transform: rotate(360deg); } }
