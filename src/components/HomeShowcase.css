@@ -1,0 +1,18 @@
+.show-status { text-align: center; padding: 80px 20px; }
+.show-banner, .show-row { width: min(1200px, 92%); margin: 24px auto; }
+.show-banner { position: relative; height: clamp(280px, 42vw, 440px); border-radius: 16px; overflow: hidden; background: #171520; }
+.show-banner img { width: 100%; height: 100%; object-fit: cover; }
+.show-banner-text { position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: flex-end; align-items: flex-start; padding: 32px 32px 48px; color: #fff; background: linear-gradient(transparent 25%, #000d); text-align: left; }
+.show-banner-text h1 { font-size: clamp(26px, 4vw, 44px); margin: 8px 0 16px; color: #fff; }
+.show-banner-text p { margin: 0; }
+.show-dots { position: absolute; bottom: 16px; right: 24px; display: flex; gap: 8px; }
+.show-dots button { width: 8px; height: 8px; padding: 0; border: 0; border-radius: 8px; background: #fff7; cursor: pointer; }
+.show-dots button.active { width: 24px; background: #fff; }
+.show-row-head { display: flex; justify-content: space-between; align-items: center; }
+.show-row-head button { background: none; border: 0; color: #9762f3; cursor: pointer; font: inherit; }
+.show-track { display: flex; gap: 20px; overflow-x: auto; scroll-snap-type: x mandatory; padding-bottom: 12px; }
+.show-card { flex: 0 0 220px; display: flex; flex-direction: column; gap: 4px; padding: 0; background: none; border: 0; color: inherit; font: inherit; text-align: left; cursor: pointer; scroll-snap-align: start; }
+.show-card img { width: 100%; aspect-ratio: 3 / 4; object-fit: cover; border-radius: 12px; margin-bottom: 6px; }
+.show-card span { font-size: 14px; opacity: .75; }
+.show-card .show-date { color: #9762f3; opacity: 1; }
+.show-card:hover img { filter: brightness(1.1); }

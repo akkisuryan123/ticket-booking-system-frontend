@@ -150,14 +150,21 @@ export default function MyBookingsPage() {
 
             {/* FOOTER */}
             <div className="booking-modal-footer">
-              <button
-                type="button"
-                className="refresh-bookings-btn"
-                onClick={loadMyBookings}
-                disabled={bookingsLoading}
-              >
-                {bookingsLoading ? "Refreshing..." : "Refresh"}
-              </button>
+             <button
+  type="button"
+  className="refresh-bookings-btn"
+  onClick={loadMyBookings}
+  disabled={bookingsLoading}
+  aria-busy={bookingsLoading}
+>
+  <span
+    className={bookingsLoading ? "refresh-icon spinning" : "refresh-icon"}
+    aria-hidden="true"
+  >
+    ↻
+  </span>
+  {bookingsLoading ? "Refreshing bookings..." : "Refresh bookings"}
+</button>
 
               <button
                 type="button"
