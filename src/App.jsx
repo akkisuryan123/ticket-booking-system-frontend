@@ -87,6 +87,10 @@ function StrikeApp() {
   const [adminEventId, setAdminEventId] = useState(null);
   const [adminEventName, setAdminEventName] = useState("");
   const [adminEventDescription, setAdminEventDescription] = useState("");
+  const [adminStartDate, setAdminStartDate] = useState("");
+const [adminEndDate, setAdminEndDate] = useState("");
+// setAdminStartDate("");
+// setAdminEndDate("");
   const [adminEventVenue, setAdminEventVenue] = useState("");
   const [adminEventCategory, setAdminEventCategory] = useState("");
   const [adminTotalTickets, setAdminTotalTickets] = useState("");
@@ -95,6 +99,9 @@ function StrikeApp() {
   const [organizerEvents, setOrganizerEvents] = useState([]);
   const [organizerEventsLoading, setOrganizerEventsLoading] = useState(false);
   const [organizerEventsError, setOrganizerEventsError] = useState("");
+  const [organizerStats, setOrganizerStats] = useState(null);
+const [organizerStatsLoading, setOrganizerStatsLoading] = useState(false);
+const [organizerStatsError, setOrganizerStatsError] = useState("");
   // Admin event image upload state
   const [adminEventImage, setAdminEventImage] = useState(null);
   const [adminEventImagePreview, setAdminEventImagePreview] = useState("");
@@ -210,6 +217,7 @@ const [cancellingReference, setCancellingReference] = useState("");
         setLoginMethod("password");
       } else {
         loadOrganizerEvents();
+        loadOrganizerStats();
       }
     }
   }, [currentPath, token, userRole]);
@@ -240,6 +248,9 @@ const [cancellingReference, setCancellingReference] = useState("");
         const mappedEvents = data.map((item, index) => ({
           id: item.id ?? index,
           title: item.name ?? "Untitled Event",
+          startDate: item.startDate ?? "",
+endDate: item.endDate ?? "",
+status: item.status ?? "UPCOMING",
           category: item.category ?? "Events",
           date: item.date ?? item.eventDate ?? "Date TBA",
           location: item.venue || "Venue not announced",
@@ -580,6 +591,38 @@ const [cancellingReference, setCancellingReference] = useState("");
   };
 
   // LOGOUT
+
+  // ORGANIZER: FETCH DASHBOARD STATISTICS
+const loadOrganizerStats = async () => {
+  if (!token || userRole !== "ORGANISER") return;
+
+  setOrganizerStatsLoading(true);
+  setOrganizerStatsError("");
+
+  try {
+    const response = await fetch("/api/organizer/dashboard/stats", {
+      method: "GET",
+      headers: {
+        Accept: "application/json",
+        Authorization: `Bearer ${token}`,
+      },
+    });
+
+    const result = await response.json();
+
+    if (!response.ok) {
+      throw new Error(
+        result.message || result.error || "Could not load dashboard statistics."
+      );
+    }
+
+    setOrganizerStats(result);
+  } catch (err) {
+    setOrganizerStatsError(err.message || "Unable to load dashboard statistics.");
+  } finally {
+    setOrganizerStatsLoading(false);
+  }
+};
  const handleLogout = async () => {
 
   setLogoutLoading(true);
@@ -930,6 +973,8 @@ const handleBooking = async (e) => {
     setAdminEventId(null);
     setAdminEventName("");
     setAdminEventDescription("");
+    setAdminStartDate("");
+setAdminEndDate("");
     setAdminEventVenue("");
     setAdminEventCategory("");
     setAdminTotalTickets("");
@@ -940,6 +985,7 @@ const handleBooking = async (e) => {
   };
 
   const handleAdminEventSubmit = async (e) => {
+  
     e.preventDefault();
     if (userRole !== "ADMIN" || !token) {
       setAdminError("Only an authenticated admin can manage events.");
@@ -969,6 +1015,8 @@ const handleBooking = async (e) => {
         category: adminEventCategory.trim(),
         totalTickets,
         ticketPrice,
+        startDate: adminStartDate,
+endDate: adminEndDate,
       };
       const isEditing = adminEventId !== null;
       if (!isEditing) {
@@ -1033,6 +1081,8 @@ const handleBooking = async (e) => {
     setAdminEventImage(null);
     setAdminEventImagePreview("");
     setAdminEventId(event.id);
+    setAdminStartDate(event.startDate ? String(event.startDate).slice(0, 16) : "");
+setAdminEndDate(event.endDate ? String(event.endDate).slice(0, 16) : "");
     setAdminEventName(event.title || "");
     setAdminEventVenue(event.location === "Venue not announced" ? "" : event.location);
     setAdminEventCategory(event.category || "");
@@ -1538,7 +1588,26 @@ const handleBooking = async (e) => {
                   onChange={(e) => setAdminTotalTickets(e.target.value)}
                   placeholder="Enter total ticket capacity" required />
               </label>
+<label className="form-field">
+  Event Start Date & Time
+  <input
+    type="datetime-local"
+    value={adminStartDate}
+    onChange={(e) => setAdminStartDate(e.target.value)}
+    required
+  />
+</label>
 
+<label className="form-field">
+  Event End Date & Time
+  <input
+    type="datetime-local"
+    value={adminEndDate}
+    onChange={(e) => setAdminEndDate(e.target.value)}
+    min={adminStartDate || undefined}
+    required
+  />
+</label>
               <label className="form-field">
                 Ticket Price (₹)
                 <input type="number" min="0" step="0.01" value={adminTicketPrice}
@@ -1685,7 +1754,38 @@ const handleBooking = async (e) => {
               <strong>{loggedInEmail}</strong>
               <p style={{ marginBottom: 0, opacity: 0.75 }}>Organizer account · Read-only access</p>
             </div>
+{/* ORGANIZER DASHBOARD STATISTICS */}
+{organizerStatsLoading ? (
+  <p>Loading dashboard statistics...</p>
+) : organizerStatsError ? (
+  <p className="booking-error">{organizerStatsError}</p>
+) : organizerStats ? (
+  <div className="organizer-stats-grid">
 
+    <div className="organizer-stat-card">
+      <h4>Total Events</h4>
+      <h2>{organizerStats.totalEvents}</h2>
+    </div>
+
+    <div className="organizer-stat-card">
+      <h4>Total Bookings</h4>
+      <h2>{organizerStats.totalBookings}</h2>
+    </div>
+
+    <div className="organizer-stat-card">
+      <h4>Tickets Sold</h4>
+      <h2>{organizerStats.ticketsSold}</h2>
+    </div>
+
+    <div className="organizer-stat-card">
+      <h4>Total Revenue</h4>
+      <h2>
+        ₹{Number(organizerStats.totalRevenue).toLocaleString("en-IN")}
+      </h2>
+    </div>
+
+  </div>
+) : null}
             {organizerEventsError && <p className="booking-error" role="alert">{organizerEventsError}</p>}
 
             {organizerEventsLoading ? (
@@ -1702,6 +1802,13 @@ const handleBooking = async (e) => {
                       <div className="event-meta">
                         <span>⌖ {event.venue || "Venue not announced"}</span>
                         <span>Category: {event.category || "N/A"}</span>
+                        <span>
+  Starts: {event.startDate ? new Date(event.startDate).toLocaleString() : "Not set"}
+</span>
+<span>
+  Ends: {event.endDate ? new Date(event.endDate).toLocaleString() : "Not set"}
+</span>
+<span>Status: {event.status || "UPCOMING"}</span>
                       </div>
                       <div className="event-card-footer">
                         <div className="event-price">
