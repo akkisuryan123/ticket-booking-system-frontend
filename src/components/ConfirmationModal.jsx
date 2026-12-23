@@ -28,9 +28,9 @@ export default function ConfirmationModal() {
               <p>Your payment was verified and your ticket booking is complete.</p>
 
               <div className="booking-confirmation-details" style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(210px, 1fr))", gap: "12px", margin: "22px 0", textAlign: "left" }}>
-                <div style={{ padding: "12px", borderRadius: "10px", background: "#da1111bc" }}><span>Event</span><strong style={{ display: "block", overflowWrap: "anywhere" }}>{bookingConfirmation.eventName}</strong></div>
-                <div style={{ padding: "12px", borderRadius: "10px", background: "#e615150f" }}><span>Venue</span><strong style={{ display: "block", overflowWrap: "anywhere" }}>{bookingConfirmation.eventVenue}</strong></div>
-                <div style={{ padding: "12px", borderRadius: "10px", background: "#ef1b1b0f" }}><span>Booking Reference</span><strong style={{ display: "block", overflowWrap: "anywhere" }}>{bookingConfirmation.bookingReference}</strong></div>
+                <div style={{ padding: "12px", borderRadius: "10px", background: "#115edabc" }}><span>Event</span><strong style={{ display: "block", overflowWrap: "anywhere" }}>{bookingConfirmation.eventName}</strong></div>
+                <div style={{ padding: "12px", borderRadius: "10px", background: "#1565e60f" }}><span>Venue</span><strong style={{ display: "block", overflowWrap: "anywhere" }}>{bookingConfirmation.eventVenue}</strong></div>
+                <div style={{ padding: "12px", borderRadius: "10px", background: "#1b6cef0f" }}><span>Booking Reference</span><strong style={{ display: "block", overflowWrap: "anywhere" }}>{bookingConfirmation.bookingReference}</strong></div>
                 <div style={{ padding: "12px", borderRadius: "10px", background: "rgba(255,255,255,.06)" }}><span>Booking Status</span><strong style={{ display: "block" }}>{bookingConfirmation.bookingStatus}</strong></div>
                 <div style={{ padding: "12px", borderRadius: "10px", background: "rgba(255,255,255,.06)" }}><span>Tickets</span><strong style={{ display: "block" }}>{bookingConfirmation.ticketCount}</strong></div>
                 <div style={{ padding: "12px", borderRadius: "10px", background: "rgba(255,255,255,.06)" }}><span>Amount Paid</span><strong style={{ display: "block" }}>₹{Number(bookingConfirmation.amount || 0).toLocaleString("en-IN", { maximumFractionDigits: 2 })}</strong></div>

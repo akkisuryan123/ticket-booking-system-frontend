@@ -1,4 +1,5 @@
 import { useStrike } from "../context/StrikeContext";
+import "./LoginModal.css";
 
 export default function LoginModal() {
   const {
@@ -51,7 +52,7 @@ export default function LoginModal() {
           onClick={() => setShowLogin(false)}
         >
           <div
-            className="event-modal"
+            className="event-modal auth-modal"
             role="dialog"
             aria-modal="true"
             aria-labelledby="login-title"
@@ -172,39 +173,24 @@ export default function LoginModal() {
 
                 <h2 id="login-title">Login to STRIKE</h2>
 
-                <p>Choose your preferred login method.</p>
-
+                
                 {/* LOGIN TYPE SELECTOR */}
-                <div
-                  style={{
-                    display: "flex",
-                    gap: "10px",
-                    margin: "20px 0",
-                  }}
-                >
+                <div className="auth-roles">
                   <button
                     type="button"
-                    className="primary-button"
-                    style={{
-                      flex: 1,
-                      opacity: loginType === "USER" ? 1 : 0.55,
-                    }}
+                    className={loginType === "USER" ? "active" : ""}
                     onClick={() => {
                       setLoginType("USER");
                       setLoginError("");
                       setLoginMessage("");
                     }}
                   >
-                    User Login
+                    User
                   </button>
 
                   <button
                     type="button"
-                    className="primary-button"
-                    style={{
-                      flex: 1,
-                      opacity: loginType === "ADMIN" ? 1 : 0.55,
-                    }}
+                    className={loginType === "ADMIN" ? "active" : ""}
                     onClick={() => {
                       setLoginType("ADMIN");
                       setLoginMethod("password");
@@ -214,15 +200,11 @@ export default function LoginModal() {
                       setLoginMessage("");
                     }}
                   >
-                    Admin Login
+                    Admin
                   </button>
                   <button
                     type="button"
-                    className="primary-button"
-                    style={{
-                      flex: 1,
-                      opacity: loginType === "ORGANISER" ? 1 : 0.55,
-                    }}
+                    className={loginType === "ORGANISER" ? "active" : ""}
                     onClick={() => {
                       setLoginType("ORGANISER");
                       setLoginMethod("password");
@@ -232,7 +214,7 @@ export default function LoginModal() {
                       setLoginMessage("");
                     }}
                   >
-                    Organizer Login
+                    Organizer
                   </button>
                 </div>
 
@@ -245,20 +227,10 @@ export default function LoginModal() {
                 </p>
 
                 {/* LOGIN METHOD SELECTOR */}
-                {loginType !== "ORGANISER" && <div
-                  style={{
-                    display: "flex",
-                    gap: "10px",
-                    margin: "20px 0",
-                  }}
-                >
+                {loginType !== "ORGANISER" && <div className="auth-methods">
                   <button
                     type="button"
-                    className="primary-button"
-                    style={{
-                      flex: 1,
-                      opacity: loginMethod === "password" ? 1 : 0.55,
-                    }}
+                    className={loginMethod === "password" ? "active" : ""}
                     onClick={() => {
                       setLoginMethod("password");
                       setOtpSent(false);
@@ -271,11 +243,7 @@ export default function LoginModal() {
                   </button>
                   <button
                     type="button"
-                    className="primary-button"
-                    style={{
-                      flex: 1,
-                      opacity: loginMethod === "otp" ? 1 : 0.55,
-                    }}
+                    className={loginMethod === "otp" ? "active" : ""}
                     onClick={() => {
                       setLoginMethod("otp");
                       setOtpSent(false);
@@ -326,6 +294,7 @@ export default function LoginModal() {
                       type="submit"
                       disabled={loginLoading}
                     >
+                      {loginLoading && <span className="btn-spinner" aria-hidden="true" />}
                       {loginLoading
                         ? "Logging in..."
                         : loginType === "ADMIN"
