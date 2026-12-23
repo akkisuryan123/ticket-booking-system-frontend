@@ -1,13 +1,5 @@
-import HomeShowcase from "../components/HomeShowcase";
-import Categories from "../components/Categories";
-import HomeInfo from "../components/HomeInfo";
+import EventList from "../components/EventList";
 
-export default function HomePage() {
-  return (
-    <>
-      <HomeShowcase />
-      <Categories />
-      <HomeInfo />
-    </>
-  );
+export default function EventsPage() {
+  return <EventList />;
 }

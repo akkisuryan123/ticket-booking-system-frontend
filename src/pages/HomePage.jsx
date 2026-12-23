@@ -1,14 +1,12 @@
-import Hero from "../components/Hero";
+import HomeShowcase from "../components/HomeShowcase";
 import Categories from "../components/Categories";
-import EventList from "../components/EventList";
 import HomeInfo from "../components/HomeInfo";
 
 export default function HomePage() {
   return (
     <>
-      <Hero />
+      <HomeShowcase />
       <Categories />
-      <EventList />
       <HomeInfo />
     </>
   );
