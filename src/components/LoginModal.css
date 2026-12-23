@@ -1,0 +1,21 @@
+.event-modal.auth-modal { width: min(420px, 100%); max-height: 92vh; overflow-y: auto; padding: 28px; border-radius: 16px; }
+.event-modal.auth-modal::before, .event-modal.auth-modal::after { display: none; }
+.auth-modal h2 { font-size: 24px; margin: 4px 0 20px; }
+.auth-modal p { font-size: 14px; margin: 12px 0; }
+.auth-modal .modal-close { top: 16px; right: 16px; }
+.auth-roles { display: flex; gap: 4px; padding: 4px; border-radius: 10px; background: #f1f2f4; }
+.auth-roles button { flex: 1; padding: 10px; border: 0; border-radius: 8px; background: none; color: #555b66; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; }
+.auth-roles button.active { background: #fff; color: #397be6; box-shadow: 0 1px 4px #0002; }
+.auth-methods { display: flex; gap: 24px; margin: 12px 0 16px; border-bottom: 1px solid #e5e7eb; }
+.auth-methods button { padding: 8px 0; border: 0; border-bottom: 2px solid transparent; background: none; color: #555b66; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; }
+.auth-methods button.active { color: #397be6; border-bottom-color: #397be6; }
+.auth-modal .booking-form { display: flex; flex-direction: column; gap: 14px; margin: 0; }
+.auth-modal .form-field { margin: 0; font-size: 13px; }
+.auth-modal .form-field input { padding: 12px 14px; border-radius: 8px; }
+.auth-modal .primary-button.modal-done { width: 100%; margin: 4px 0 0; padding: 13px; border-radius: 8px; box-shadow: none; }
+.auth-modal .text-button { border: 0; background: none; padding: 0; color: #397be6; font: inherit; font-weight: 700; cursor: pointer; }
+.modal-backdrop .event-modal.auth-modal::after { display: none !important; }
+.modal-backdrop .event-modal.auth-modal { width: min(92vw, 420px) !important; padding: 26px !important; border-radius: 16px !important; }
+.modal-backdrop .event-modal.auth-modal h2 { font-size: 24px !important; margin-bottom: 18px !important; }
+.modal-backdrop .event-modal.auth-modal .form-field input { min-height: 44px !important; }
+.modal-backdrop .event-modal.auth-modal .primary-button { min-height: 44px !important; }
