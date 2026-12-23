@@ -21,6 +21,7 @@ export default function Header() {
     setLoginError,
     setLoginMessage,
     handleLogout,
+    logoutLoading,
     openMyBookings,
   } = useStrike();
 
@@ -74,7 +75,10 @@ export default function Header() {
                     setShowAccountMenu(false); navigate("/organizer");
                   }}>Organizer Dashboard</button>}
                   {userRole !== "ORGANISER" && <button type="button" onClick={() => { setShowAccountMenu(false); openMyBookings(); }}>My Bookings</button>}
-                  <button type="button" onClick={handleLogout}>Logout</button>
+               <button type="button" onClick={handleLogout} disabled={logoutLoading}>
+                    {logoutLoading && <span className="btn-spinner" aria-hidden="true" />}
+                    {logoutLoading ? "Logging out..." : "Logout"}
+                  </button>
                 </> : <button type="button" onClick={() => {
                   setShowAccountMenu(false); setLoginError(""); setLoginMessage("");
                   setLoginView("login"); setShowLogin(true);
